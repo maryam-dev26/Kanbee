@@ -1,34 +1,65 @@
 # Kanbee
 
-Kanbee is a full-stack project and task management application built as part of the
-CodeAlpha Full Stack Development Internship.
+Kanbee is a full-stack project and task management application. It lets a user
+register, log in, organize projects, and manage the tasks inside each project.
 
-It lets a user register, log in, organize projects, and manage the tasks inside each
-project. Today's milestone covers the backend foundation and a ready-to-develop
-frontend shell.
+Today the app includes authentication with rotating HTTP-only cookies, project
+CRUD, task CRUD with status, priority, and due date, and a React frontend with
+landing, auth, dashboard, projects, and project-tasks pages. Team features such
+as membership, roles, assignment, and the Kanban board are planned in
+[`ROADMAP.md`](ROADMAP.md).
+
+## Planning and decisions
+
+- [`ROADMAP.md`](ROADMAP.md) — milestones, order, and done-when criteria
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — architecture decisions and reasons
+- [`docs/plan/M0-foundation.md`](docs/plan/M0-foundation.md) — M0 foundation plan
+- [`docs/plan/M1-teams-and-roles.md`](docs/plan/M1-teams-and-roles.md) — M1 membership plan
+- [`AGENTS.md`](AGENTS.md) — conventions and working rules
 
 ## Tech Stack
 
 **Frontend**
-- React
-- TypeScript
-- Vite
+- React 19
+- TypeScript 7
+- Vite 8
 - Tailwind CSS v4
+- react-router-dom 7
+- Vitest 5 and oxlint
 
 **Backend**
-- Node.js (ES Modules)
-- Express.js
-- MongoDB + Mongoose
+- Node.js (ES Modules, `node >=20`)
+- Express 5
+- MongoDB + Mongoose 8
 - JWT authentication with HTTP-only cookies
-- bcryptjs, Helmet, CORS, cookie-parser
+- bcryptjs, Helmet, CORS, cookie-parser, express-rate-limit
+- Tests: `node --test`, supertest, mongodb-memory-server
+
+## Current features
+
+- Auth: register, login, logout, refresh rotation, auth rate limit, origin check,
+  HTTP-only cookies
+- Projects: create, list, view, update, delete (owner-only)
+- Tasks: create, list, view, update, delete with status, priority, and due date
+- Frontend: landing page, login/register, protected dashboard, projects list,
+  create project, project tasks page with create/edit/delete and inline status
+  updates
+- Backend tests for the main end-to-end flows and frontend service tests
+
+Not yet implemented: members, roles, assignees, Kanban board and task ordering,
+real dashboard data, seed script, CI, and project edit/delete UI. See
+[`ROADMAP.md`](ROADMAP.md) for the full plan.
 
 ## Repository Layout
 
 ```
 kanbee/
-├── frontend/   # React + TypeScript + Vite + Tailwind CSS v4
-├── backend/    # Express API (ES Modules) + MongoDB
-├── .gitignore
+├── backend/      # Express API (ES Modules) + MongoDB
+├── frontend/     # React + TypeScript + Vite + Tailwind CSS v4
+├── docs/         # milestone plans and architecture decisions
+├── ROADMAP.md
+├── AGENTS.md
+├── vercel.json   # Vercel build and /api rewrite to Render
 └── README.md
 ```
 
@@ -72,20 +103,44 @@ npm run dev
 
 The app runs on `http://localhost:5173` by default.
 
+## Testing
+
+Run each package's checks from its own directory:
+
+```bash
+# backend
+cd backend
+npm test
+
+# frontend
+cd frontend
+npm run lint
+npm test
+npm run build
+```
+
 ## Environment Variables
 
 See `backend/.env.example` and `frontend/.env.example`.
+
+Backend: `PORT`, `NODE_ENV`, `MONGODB_URI`, `JWT_ACCESS_SECRET`,
+`JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_SECRET`, `JWT_REFRESH_EXPIRES_IN`,
+`CLIENT_URL`, `DEV_DB_PORT`.
+
+Frontend: `VITE_API_URL` (defaults to `http://localhost:5000` in development).
 
 ## Deployment Notes
 
 - Backend (Render): set `NODE_ENV=production`, `MONGODB_URI` (Atlas), both JWT
   secrets, and `CLIENT_URL` to the exact Vercel origin (no trailing slash).
-- Frontend (Vercel): set `VITE_API_URL` to the Render API URL.
-- Cross-site cookies: when the frontend and API are on different domains, session
-  cookies are third-party cookies. Safari (and some Chrome configurations) block
-  these, which can break login. The simplest mitigation is to proxy `/api` from
-  Vercel to Render with a rewrite and set `VITE_API_URL` to the Vercel origin, so
-  the cookies become first-party.
+- Frontend (Vercel): leave `VITE_API_URL` empty in production. `vercel.json`
+  rewrites `/api/:path*` to the Render API so cookies stay first-party.
+- Set `CLIENT_URL` to the exact Vercel origin so CORS and the Origin check allow
+  the frontend.
+- Cross-site cookies: if the frontend and API are on different origins and
+  `VITE_API_URL` points at Render directly, session cookies are third-party
+  cookies. Safari (and some Chrome configurations) block these, which can break
+  login. Keep the Vercel `/api` rewrite so cookies stay first-party.
 
 ## API Overview
 
@@ -94,8 +149,8 @@ See `backend/.env.example` and `frontend/.env.example`.
 | GET | `/api/health` | Health check |
 | POST | `/api/auth/register` | Register a user |
 | POST | `/api/auth/login` | Log in a user |
-| POST | `/api/auth/refresh` | Rotate the refresh session and issue a new access token |
-| POST | `/api/auth/logout` | Log out a user and revoke the refresh session |
+| POST | `/api/auth/refresh` | Rotate the refresh token and issue a new access token |
+| POST | `/api/auth/logout` | Log out a user and clear session cookies |
 | GET | `/api/auth/me` | Get the current user |
 | POST | `/api/projects` | Create a project |
 | GET | `/api/projects` | List the current user's projects |
