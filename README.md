@@ -6,16 +6,7 @@ register, log in, organize projects, and manage the tasks inside each project.
 Today the app includes authentication with rotating HTTP-only cookies, project
 CRUD, task CRUD with status, priority, and due date, and a React frontend with
 landing, auth, dashboard, projects, and project-tasks pages. Team features such
-as membership, roles, assignment, and the Kanban board are planned in
-[`ROADMAP.md`](ROADMAP.md).
-
-## Planning and decisions
-
-- [`ROADMAP.md`](ROADMAP.md) — milestones, order, and done-when criteria
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — architecture decisions and reasons
-- [`docs/plan/M0-foundation.md`](docs/plan/M0-foundation.md) — M0 foundation plan
-- [`docs/plan/M1-teams-and-roles.md`](docs/plan/M1-teams-and-roles.md) — M1 membership plan
-- [`AGENTS.md`](AGENTS.md) — conventions and working rules
+as membership, roles, assignment.
 
 ## Tech Stack
 
@@ -47,8 +38,7 @@ as membership, roles, assignment, and the Kanban board are planned in
 - Backend tests for the main end-to-end flows and frontend service tests
 
 Not yet implemented: members, roles, assignees, Kanban board and task ordering,
-real dashboard data, seed script, CI, and project edit/delete UI. See
-[`ROADMAP.md`](ROADMAP.md) for the full plan.
+real dashboard data, seed script, CI, and project edit/delete UI.
 
 ## Repository Layout
 
@@ -56,9 +46,6 @@ real dashboard data, seed script, CI, and project edit/delete UI. See
 kanbee/
 ├── backend/      # Express API (ES Modules) + MongoDB
 ├── frontend/     # React + TypeScript + Vite + Tailwind CSS v4
-├── docs/         # milestone plans and architecture decisions
-├── ROADMAP.md
-├── AGENTS.md
 ├── vercel.json   # Vercel build and /api rewrite to Render
 └── README.md
 ```
