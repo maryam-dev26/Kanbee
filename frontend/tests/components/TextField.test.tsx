@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import TextField from '../../src/components/ui/TextField'
 
-test(() => {
+test('shows the error and links it to the input',() => {
   render(
     <TextField id="title" label="Title" value="" onChange={() => {}} error="Title is required" />,
   )
@@ -14,7 +14,7 @@ test(() => {
   expect(input).toHaveAccessibleDescription('Title is required')
 })
 
-test(async () => {
+test('calls onChange when the user types', async () => {
   const user = userEvent.setup()
   const handleChange = vi.fn()
   render(<TextField id="title" label="Title" value="" onChange={handleChange} />)
