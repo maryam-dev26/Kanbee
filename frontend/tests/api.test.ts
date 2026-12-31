@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiRequest, setSessionExpiredHandler } from '../src/utils/api'
 

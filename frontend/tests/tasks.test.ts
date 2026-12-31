@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createTask, deleteTask, fetchProjectTasks, updateTask, updateTaskStatus } from '../src/services/tasks'
 import { normalizeTaskValues, validateTask } from '../src/utils/validation'
